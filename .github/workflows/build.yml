@@ -24,7 +24,10 @@ env:
   PROFILE: airtel_aap4221zy
   # space separated, edit freely (each becomes CONFIG_PACKAGE_<name>=y)
   EXTRA_PACKAGES: >-
-    luci
+    luci luci-ssl luci-app-package-manager
+    luci-app-sqm luci-proto-wireguard
+    kmod-sched-cake kmod-ifb kmod-tcp-bbr
+    kmod-tun kmod-wireguard
   KEEP_RELEASES: '10'
 
 permissions:
@@ -150,6 +153,14 @@ jobs:
           cp openwrt/bin/targets/${TARGET}/${SUBTARGET}/config.buildinfo out/ 2>/dev/null || true
           cd out && sha256sum * > sha256sums && ls -lh
 
+      - name: Upload build output
+        if: steps.rev.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aap4221zy-images
+          path: out/
+          retention-days: 3
+
       - name: Write release notes
         if: steps.rev.outputs.skip != 'true'
         run: |
@@ -174,6 +185,7 @@ jobs:
         if: steps.rev.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           tag="${{ steps.rev.outputs.tag }}"
@@ -186,6 +198,7 @@ jobs:
         if: steps.rev.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release list --limit 200 --json tagName --jq '.[].tagName' \
             | grep '^build-' | tail -n +$((KEEP_RELEASES + 1)) \
