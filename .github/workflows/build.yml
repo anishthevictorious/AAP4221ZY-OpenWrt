@@ -27,7 +27,7 @@ env:
     luci luci-ssl luci-app-package-manager
     luci-app-sqm luci-proto-wireguard
     kmod-sched-cake kmod-ifb kmod-tcp-bbr
-    kmod-tun kmod-wireguard
+    kmod-tun kmod-wireguard nani lscpu mhz
   KEEP_RELEASES: '10'
 
 permissions:
@@ -109,6 +109,21 @@ jobs:
             }
           fi
           git log --oneline -8
+
+      - name: Add factory.ubi image for AAP4221ZY
+        if: steps.rev.outputs.skip != 'true'
+        working-directory: openwrt
+        run: |
+          set -euo pipefail
+          f=target/linux/mediatek/image/filogic.mk
+          blk() { awk '/^define Device\/airtel_aap4221zy$/,/^endef$/' "$f"; }
+          if blk | grep -q 'factory.ubi'; then
+            echo "factory.ubi already defined for this device, nothing to patch."
+          else
+            sed -i '/^define Device\/airtel_aap4221zy$/,/^endef$/ s#^  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata$#&\n  IMAGES += factory.ubi\n  IMAGE/factory.ubi := append-ubi | check-size $$$$(IMAGE_SIZE)#' "$f"
+            blk | grep -q 'factory.ubi' || { echo "::error::Could not add factory.ubi, the device block in filogic.mk has changed."; exit 1; }
+          fi
+          blk
 
       - name: Update and install feeds
         if: steps.rev.outputs.skip != 'true'
