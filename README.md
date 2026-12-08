@@ -14,6 +14,7 @@ Each release contains:
 |------|-----|
 | `...initramfs-kernel.bin` | Boot over TFTP for the first migration |
 | `...squashfs-sysupgrade.bin` | Flash with sysupgrade |
+| `...squashfs-factory.ubi` | **Do not use.** Not meant for flashing, see below |
 | `sha256sums` | Verify your download |
 | `config.buildinfo` | Exact package config of the build |
 
@@ -51,5 +52,15 @@ These images use **compat version 2.0**. A device on the current layout (compat 
 
 The full and authoritative steps are in the PR description, check there if anything differs. After the device is on the new layout, normal sysupgrade works.
 
-This changes the partition table (`mtdparts` in U-Boot env). Back up your stock firmware and settings first.
+This changes the partition table (`mtdparts` in U-Boot env). 
 
+### About `factory.ubi`
+
+**Do not use this file.** The PR only defines the `sysupgrade.bin` image for this device. The workflow adds a `factory.ubi` on top (`IMAGE/factory.ubi := append-ubi`) only for the maintainer's own testing. It is not part of the PR and has not been tested on hardware, and flashing it can leave the device unbootable.
+
+Use the initramfs + `sysupgrade -n` route above, or plain sysupgrade once you are on the new layout.
+
+
+### Need another package?
+
+Please **raise a pull request** that adds it to `EXTRA_PACKAGES` in [`.github/workflows/build.yml`](.github/workflows/build.yml),do not add packages that need hardware this device does not have (for example USB).
