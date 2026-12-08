@@ -27,7 +27,7 @@ env:
     luci luci-ssl luci-app-package-manager
     luci-app-sqm luci-proto-wireguard
     kmod-sched-cake kmod-ifb kmod-tcp-bbr
-    kmod-tun kmod-wireguard nani lscpu mhz
+    kmod-tun kmod-wireguard nano lscpu mhz
   KEEP_RELEASES: '10'
 
 permissions:
